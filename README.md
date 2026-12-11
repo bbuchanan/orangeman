@@ -35,3 +35,10 @@ The bot needs an always-on process (it holds a gateway connection), so serverles
 ## GitHub integration
 Set in `.env`: `GITHUB_TOKEN` (fine-grained PAT: Metadata read, Issues r/w, Pull requests r/w, Contents read), `GITHUB_REPOS` (comma-separated `owner/repo`), optional `DEV_CHANNEL_ID`.
 Commands: `/issue` (Claude drafts it, you confirm with a button), `/issues`, `/prs`, `/review <number>` (AI code review; optional button posts it as a PR comment). Only repos in `GITHUB_REPOS` are reachable.
+
+## Lore and chaos
+- `/remember fact [about]`, `/lore`, `/forgetlore id`: facts the bot works into replies and roasts. Stored in `data/state.json` (git-ignored, so it stays on your machine).
+- Random interjections: the bot occasionally reacts, drops a deep thought, or butts in uninvited. `/chaos off|low|medium|high` sets it per channel (default medium). Gated by a 5 min per-channel cooldown and a daily AI cap. It says nothing if the chat looks serious.
+- Env knobs: `CHAOS_DEFAULT`, `CHAOS_COOLDOWN_MS`, `CHAOS_DAILY_CAP`.
+- Emoji reactions need the **Add Reactions** permission in the channel.
+- The persona is R-rated (profanity and crude humor), with hard limits on slurs, hate, threats and real wounds. Edit `src/persona.js` to tune it.

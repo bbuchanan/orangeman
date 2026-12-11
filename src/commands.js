@@ -23,6 +23,15 @@ export const commands = [
     .setDescription('Settle a debate with a ruling')
     .addStringOption((o) => o.setName('debate').setDescription('What are you arguing about?').setRequired(true)),
   new SlashCommandBuilder().setName('deep').setDescription('A random deep thought'),
+  new SlashCommandBuilder().setName('remember').setDescription('Teach RoastBot a fact or inside joke about the group')
+    .addStringOption((o) => o.setName('fact').setDescription('e.g. Dave is terrified of geese').setRequired(true).setMaxLength(300))
+    .addUserOption((o) => o.setName('about').setDescription('Who is it about? (optional)')),
+  new SlashCommandBuilder().setName('lore').setDescription('Show everything RoastBot has been taught'),
+  new SlashCommandBuilder().setName('forgetlore').setDescription('Delete a lore entry')
+    .addIntegerOption((o) => o.setName('id').setDescription('Entry number from /lore').setRequired(true)),
+  new SlashCommandBuilder().setName('chaos').setDescription('How often RoastBot butts in uninvited, in this channel')
+    .addStringOption((o) => o.setName('level').setDescription('Chaos level').setRequired(true)
+      .addChoices(...['off', 'low', 'medium', 'high'].map((v) => ({ name: v, value: v })))),
   new SlashCommandBuilder().setName('forget').setDescription('Wipe RoastBot\'s memory of this channel'),
   ...(github ? [
     withRepo(new SlashCommandBuilder().setName('issue').setDescription('File a GitHub issue from a rough description')

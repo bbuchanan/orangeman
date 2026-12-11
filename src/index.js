@@ -2,6 +2,8 @@ import { Client, GatewayIntentBits, Partials } from 'discord.js';
 import { chat } from './ai.js';
 import { deepThought } from './deep.js';
 import { handleGithubCommand, handleButton } from './githubCommands.js';
+import { addLore, removeLore, listLore, setChaos, MAX_LORE } from './store.js';
+import { createChaos, LEVELS } from './chaos.js';
 
 const client = new Client({
   intents: [
@@ -36,6 +38,13 @@ function onCooldown(userId) {
   return false;
 }
 
+const maybeChaos = createChaos({
+  chat,
+  getHistory: (id) => history.get(id) ?? [],
+  remember,
+  deepThought,
+});
+
 const clip = (s) => (s.length > 1900 ? s.slice(0, 1897) + '...' : s);
 const fallback = 'My brain just buffered. Try again, genius.';
 
@@ -46,7 +55,11 @@ client.on('messageCreate', async (msg) => {
   if (msg.author.bot || !msg.guild) return;
   const mentioned = msg.mentions.has(client.user, { ignoreEveryone: true, ignoreRoles: true });
   const isReplyToBot = msg.reference && (await msg.fetchReference().catch(() => null))?.author?.id === client.user.id;
-  if (!mentioned && !isReplyToBot) return;
+  if (!mentioned && !isReplyToBot) {
+    // Not addressed to us: keep it as context, and maybe butt in on our own.
+    if (msg.content.trim()) remember(msg.channelId, 'user', `${msg.member?.displayName ?? msg.author.username}: ${msg.content}`);
+    return maybeChaos(msg);
+  }
   if (onCooldown(msg.author.id)) return;
 
   const text = msg.content.replaceAll(`<@${client.user.id}>`, '').trim() || '(says nothing)';
@@ -83,6 +96,31 @@ client.on('interactionCreate', async (i) => {
   if (i.commandName === 'forget') {
     history.delete(i.channelId);
     return i.reply('Memory wiped. I still remember who you are, though.');
+  }
+  if (i.commandName === 'remember') {
+    const about = i.options.getUser('about');
+    const aboutName = about ? ((await i.guild?.members.fetch(about.id).catch(() => null))?.displayName ?? about.username) : null;
+    const fact = i.options.getString('fact');
+    try {
+      const e = addLore(aboutName ? `About ${aboutName}: ${fact}` : fact, i.user.id);
+      return i.reply({ content: `Noted (#${e.id}). I will absolutely use this against you.`, allowedMentions: { parse: [] } });
+    } catch {
+      return i.reply({ content: `Lore is full (${MAX_LORE} max). Use /forgetlore to make room.`, ephemeral: true });
+    }
+  }
+  if (i.commandName === 'lore') {
+    const l = listLore();
+    const text = l.length ? l.map((e) => `**${e.id}.** ${e.text}`).join('\n') : 'Nothing yet. Use /remember.';
+    return i.reply({ content: clip(text), allowedMentions: { parse: [] } });
+  }
+  if (i.commandName === 'forgetlore') {
+    return i.reply(removeLore(i.options.getInteger('id')) ? 'Gone. Plausible deniability restored.' : 'No lore with that number.');
+  }
+  if (i.commandName === 'chaos') {
+    const level = i.options.getString('level');
+    if (!(level in LEVELS)) return i.reply({ content: 'Bad level.', ephemeral: true });
+    setChaos(i.channelId, level);
+    return i.reply(level === 'off' ? 'Fine. I will behave in this channel.' : `Chaos set to **${level}** in this channel.`);
   }
   if (i.commandName === 'deep') return i.reply({ content: `> ${deepThought()}`, allowedMentions: { parse: [] } });
   if (onCooldown(i.user.id)) return i.reply({ content: 'Slow down, champ.', ephemeral: true });
