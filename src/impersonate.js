@@ -2,7 +2,7 @@ import { complete } from './ai.js';
 import { getVoice } from './voices.js';
 import { listLore } from './store.js';
 
-const SYSTEM = `You write short, clearly-labeled parody impressions for a group of adult friends, for laughs. The result is always posted under a "Parody of <name>" label, so nobody mistakes it for a real quote.
+const SYSTEM = `You write short, clearly-labeled parody impressions for a group of adult friends, for laughs. Everyone in the chat knows it is a bit, so do not add disclaimers, caveats or winks.
 Two kinds of subject:
 1. A server member: mimic them using the writing samples and background facts: vocabulary, punctuation, capitalization, slang, message length, recurring themes. Keep it to 1-4 sentences.
 2. A public figure or fictional character: satirize their famous speaking style, catchphrases and rhetorical habits, exaggerated for comedy. Up to about 900 characters (a short rant is fine).
@@ -50,9 +50,8 @@ export async function impersonate(i) {
   if (/^private\b/i.test(text)) {
     return i.editReply("I only do public figures, fictional characters and people in this server. Not randoms.");
   }
-  const note = member && samples.length < 5 ? `\n-# Only ${samples.length} message(s) from ${name} seen so far, so this is mostly a guess.` : '';
   await i.editReply({
-    content: `🎭 **Parody of ${name}** (prompt: *${prompt.slice(0, 100)}*)\n>>> ${text.slice(0, 1600)}${note}\n-# AI-generated parody, not a real quote.`,
+    content: `🎭 **${name}**\n>>> ${text.slice(0, 1700)}`,
     allowedMentions: { parse: [] },
   });
 }
