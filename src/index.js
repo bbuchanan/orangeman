@@ -4,6 +4,8 @@ import { deepThought } from './deep.js';
 import { handleGithubCommand, handleButton } from './githubCommands.js';
 import { addLore, removeLore, listLore, setChaos, MAX_LORE } from './store.js';
 import { createChaos, LEVELS } from './chaos.js';
+import { recordVoice, clearVoice } from './voices.js';
+import { impersonate } from './impersonate.js';
 
 const client = new Client({
   intents: [
@@ -53,6 +55,7 @@ client.once('clientReady', (c) => console.log(`Logged in as ${c.user.tag}`));
 // @mention or reply-to-bot -> respond in conversation
 client.on('messageCreate', async (msg) => {
   if (msg.author.bot || !msg.guild) return;
+  recordVoice(msg.author.id, msg.content);
   const mentioned = msg.mentions.has(client.user, { ignoreEveryone: true, ignoreRoles: true });
   const isReplyToBot = msg.reference && (await msg.fetchReference().catch(() => null))?.author?.id === client.user.id;
   if (!mentioned && !isReplyToBot) {
@@ -121,6 +124,17 @@ client.on('interactionCreate', async (i) => {
     if (!(level in LEVELS)) return i.reply({ content: 'Bad level.', ephemeral: true });
     setChaos(i.channelId, level);
     return i.reply(level === 'off' ? 'Fine. I will behave in this channel.' : `Chaos set to **${level}** in this channel.`);
+  }
+  if (i.commandName === 'forgetme') {
+    clearVoice(i.user.id);
+    return i.reply({ content: 'Wiped everything I had stored about how you talk.', ephemeral: true });
+  }
+  if (i.commandName === 'impersonate') {
+    if (onCooldown(i.user.id)) return i.reply({ content: 'Slow down, champ.', ephemeral: true });
+    return impersonate(i).catch((e) => {
+      console.error(e);
+      (i.deferred ? i.editReply('The impression fell flat. Try again.') : i.reply('Something broke.')).catch(() => {});
+    });
   }
   if (i.commandName === 'deep') return i.reply({ content: `> ${deepThought()}`, allowedMentions: { parse: [] } });
   if (onCooldown(i.user.id)) return i.reply({ content: 'Slow down, champ.', ephemeral: true });

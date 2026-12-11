@@ -42,3 +42,6 @@ Commands: `/issue` (Claude drafts it, you confirm with a button), `/issues`, `/p
 - Env knobs: `CHAOS_DEFAULT`, `CHAOS_COOLDOWN_MS`, `CHAOS_DAILY_CAP`.
 - Emoji reactions need the **Add Reactions** permission in the channel.
 - The persona is R-rated (profanity and crude humor), with hard limits on slurs, hate, threats and real wounds. Edit `src/persona.js` to tune it.
+
+## Impersonate
+`/impersonate person:@friend prompt:...` posts a labeled parody ("Fake <name>") written in their style, learned from their recent messages (RAM only, last 40, wiped on restart) plus any `/remember` lore mentioning them. `/forgetme` clears your own stored messages.
