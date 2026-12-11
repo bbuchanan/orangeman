@@ -28,6 +28,8 @@ export const commands = [
     withRepo(new SlashCommandBuilder().setName('issue').setDescription('File a GitHub issue from a rough description')
       .addStringOption((o) => o.setName('description').setDescription('What is wrong / what do you want?').setRequired(true))),
     withRepo(new SlashCommandBuilder().setName('issues').setDescription('List open GitHub issues')),
+    withRepo(new SlashCommandBuilder().setName('review').setDescription('Get an AI code review of a pull request')
+      .addIntegerOption((o) => o.setName('number').setDescription('PR number').setRequired(true).setMinValue(1))),
     withRepo(new SlashCommandBuilder().setName('prs').setDescription('List open pull requests')),
   ] : []),
 ].map((c) => c.toJSON());

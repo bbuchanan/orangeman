@@ -45,3 +45,30 @@ export async function createIssue(repo, { title, body, labels = [] }) {
 }
 
 export const repoLabels = async (repo) => (await gh(`/repos/${repo}/labels?per_page=100`)).map((l) => l.name);
+
+export const getPull = (repo, n) => gh(`/repos/${repo}/pulls/${n}`);
+
+const NOISE = /(package-lock\.json|yarn\.lock|pnpm-lock\.yaml|\.min\.(js|css)|\.map)$/;
+const MAX_DIFF = 60000;
+
+// Fetch the PR diff, dropping lockfiles/minified noise and capping the size.
+export async function getPullDiff(repo, n) {
+  const res = await fetch(`${API}/repos/${repo}/pulls/${n}`, {
+    headers: {
+      Authorization: `Bearer ${process.env.GITHUB_TOKEN}`,
+      Accept: 'application/vnd.github.diff',
+      'X-GitHub-Api-Version': '2022-11-28',
+      'User-Agent': 'roastbot',
+    },
+  });
+  if (!res.ok) throw new Error(`GitHub diff ${res.status}`);
+  const parts = (await res.text()).split(/^(?=diff --git )/m);
+  const kept = parts.filter((p) => !NOISE.test((p.match(/^diff --git a\/(\S+)/) || [])[1] || ''));
+  let diff = kept.join('');
+  const truncated = diff.length > MAX_DIFF;
+  if (truncated) diff = diff.slice(0, MAX_DIFF);
+  return { diff, truncated, skipped: parts.length - kept.length };
+}
+
+export const commentOnPr = (repo, n, body) =>
+  gh(`/repos/${repo}/issues/${n}/comments`, { method: 'POST', body: { body } });

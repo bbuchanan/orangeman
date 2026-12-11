@@ -64,7 +64,7 @@ client.on('messageCreate', async (msg) => {
 });
 
 // slash commands
-const GH_COMMANDS = new Set(['issue', 'issues', 'prs']);
+const GH_COMMANDS = new Set(['issue', 'issues', 'prs', 'review']);
 const DEV_CHANNEL = process.env.DEV_CHANNEL_ID; // optional: restrict GitHub commands to one channel
 
 client.on('interactionCreate', async (i) => {

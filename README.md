@@ -34,4 +34,4 @@ The bot needs an always-on process (it holds a gateway connection), so serverles
 
 ## GitHub integration
 Set in `.env`: `GITHUB_TOKEN` (fine-grained PAT: Metadata read, Issues r/w, Pull requests r/w, Contents read), `GITHUB_REPOS` (comma-separated `owner/repo`), optional `DEV_CHANNEL_ID`.
-Commands: `/issue` (Claude drafts it, you confirm with a button), `/issues`, `/prs`. Only repos in `GITHUB_REPOS` are reachable.
+Commands: `/issue` (Claude drafts it, you confirm with a button), `/issues`, `/prs`, `/review <number>` (AI code review; optional button posts it as a PR comment). Only repos in `GITHUB_REPOS` are reachable.
