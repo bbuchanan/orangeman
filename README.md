@@ -31,3 +31,7 @@ The bot needs an always-on process (it holds a gateway connection), so serverles
 - Personality: edit `src/persona.js`.
 - Cost control: default model is Haiku; there is a per-user cooldown (`COOLDOWN_MS`).
 - Memory is in-RAM per channel (last 20 messages) and resets on restart.
+
+## GitHub integration
+Set in `.env`: `GITHUB_TOKEN` (fine-grained PAT: Metadata read, Issues r/w, Pull requests r/w, Contents read), `GITHUB_REPOS` (comma-separated `owner/repo`), optional `DEV_CHANNEL_ID`.
+Commands: `/issue` (Claude drafts it, you confirm with a button), `/issues`, `/prs`. Only repos in `GITHUB_REPOS` are reachable.

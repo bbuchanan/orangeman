@@ -1,6 +1,7 @@
 import { Client, GatewayIntentBits, Partials } from 'discord.js';
 import { chat } from './ai.js';
 import { deepThought } from './deep.js';
+import { handleGithubCommand, handleButton } from './githubCommands.js';
 
 const client = new Client({
   intents: [
@@ -63,8 +64,22 @@ client.on('messageCreate', async (msg) => {
 });
 
 // slash commands
+const GH_COMMANDS = new Set(['issue', 'issues', 'prs']);
+const DEV_CHANNEL = process.env.DEV_CHANNEL_ID; // optional: restrict GitHub commands to one channel
+
 client.on('interactionCreate', async (i) => {
+  if (i.isButton()) return handleButton(i).catch((e) => console.error(e));
   if (!i.isChatInputCommand()) return;
+  if (GH_COMMANDS.has(i.commandName)) {
+    if (DEV_CHANNEL && i.channelId !== DEV_CHANNEL) {
+      return i.reply({ content: `GitHub commands only work in <#${DEV_CHANNEL}>.`, ephemeral: true });
+    }
+    if (onCooldown(i.user.id)) return i.reply({ content: 'Slow down, champ.', ephemeral: true });
+    return handleGithubCommand(i).catch((e) => {
+      console.error(e);
+      (i.deferred ? i.editReply('GitHub or the AI choked. Check the logs.') : i.reply('Something broke.')).catch(() => {});
+    });
+  }
   if (i.commandName === 'forget') {
     history.delete(i.channelId);
     return i.reply('Memory wiped. I still remember who you are, though.');

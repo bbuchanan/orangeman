@@ -1,4 +1,13 @@
 import { SlashCommandBuilder } from 'discord.js';
+import { repos } from './github.js';
+
+const withRepo = (b) => (repos.length > 1
+  ? b.addStringOption((o) => o.setName('repo').setDescription('Which repo (default: first)')
+      .addChoices(...repos.slice(0, 25).map((r) => ({ name: r, value: r }))))
+  : b);
+
+const github = !!process.env.GITHUB_TOKEN && repos.length > 0;
+
 
 export const commands = [
   new SlashCommandBuilder()
@@ -15,4 +24,10 @@ export const commands = [
     .addStringOption((o) => o.setName('debate').setDescription('What are you arguing about?').setRequired(true)),
   new SlashCommandBuilder().setName('deep').setDescription('A random deep thought'),
   new SlashCommandBuilder().setName('forget').setDescription('Wipe RoastBot\'s memory of this channel'),
+  ...(github ? [
+    withRepo(new SlashCommandBuilder().setName('issue').setDescription('File a GitHub issue from a rough description')
+      .addStringOption((o) => o.setName('description').setDescription('What is wrong / what do you want?').setRequired(true))),
+    withRepo(new SlashCommandBuilder().setName('issues').setDescription('List open GitHub issues')),
+    withRepo(new SlashCommandBuilder().setName('prs').setDescription('List open pull requests')),
+  ] : []),
 ].map((c) => c.toJSON());
