@@ -44,4 +44,4 @@ Commands: `/issue` (Claude drafts it, you confirm with a button), `/issues`, `/p
 - The persona is R-rated (profanity and crude humor), with hard limits on slurs, hate, threats and real wounds. Edit `src/persona.js` to tune it.
 
 ## Impersonate
-`/impersonate person:@friend prompt:...` posts a labeled parody ("Fake <name>") written in their style, learned from their recent messages (RAM only, last 40, wiped on restart) plus any `/remember` lore mentioning them. `/forgetme` clears your own stored messages.
+`/impersonate who:Donald Trump prompt:...` posts a labeled parody of any public figure or character. If `who` matches a server member (name or @mention), it mimics them instead, learned from their recent messages (RAM only, last 40, wiped on restart) plus any `/remember` lore mentioning them. `/forgetme` clears your own stored messages.

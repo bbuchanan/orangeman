@@ -32,9 +32,9 @@ export const commands = [
   new SlashCommandBuilder().setName('chaos').setDescription('How often RoastBot butts in uninvited, in this channel')
     .addStringOption((o) => o.setName('level').setDescription('Chaos level').setRequired(true)
       .addChoices(...['off', 'low', 'medium', 'high'].map((v) => ({ name: v, value: v })))),
-  new SlashCommandBuilder().setName('impersonate').setDescription('Parody impression of a friend, based on how they talk here')
-    .addUserOption((o) => o.setName('person').setDescription('Who to impersonate').setRequired(true))
-    .addStringOption((o) => o.setName('prompt').setDescription('What should they be talking about / reacting to?').setRequired(true).setMaxLength(300)),
+  new SlashCommandBuilder().setName('impersonate').setDescription('Parody impression of anyone: a celebrity, a character, or a friend here')
+    .addStringOption((o) => o.setName('who').setDescription('e.g. Donald Trump, Gordon Ramsay, or a friend\'s name').setRequired(true).setMaxLength(60))
+    .addStringOption((o) => o.setName('prompt').setDescription('What should they talk about?').setRequired(true).setMaxLength(300)),
   new SlashCommandBuilder().setName('forgetme').setDescription('Wipe the messages RoastBot has stored to mimic YOUR style'),
   new SlashCommandBuilder().setName('forget').setDescription('Wipe RoastBot\'s memory of this channel'),
   ...(github ? [
