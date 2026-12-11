@@ -1,0 +1,101 @@
+import { Client, GatewayIntentBits, Partials } from 'discord.js';
+import { chat } from './ai.js';
+import { deepThought } from './deep.js';
+
+const client = new Client({
+  intents: [
+    GatewayIntentBits.Guilds,
+    GatewayIntentBits.GuildMessages,
+    GatewayIntentBits.MessageContent, // privileged: enable in the Developer Portal
+  ],
+  partials: [Partials.Channel],
+});
+
+// --- per-channel short-term memory -------------------------------------
+const HISTORY_LIMIT = 20;
+const history = new Map(); // channelId -> [{role, content}]
+
+function remember(channelId, role, content) {
+  const h = history.get(channelId) ?? [];
+  const last = h[h.length - 1];
+  if (last && last.role === role) last.content += `\n${content}`; // API needs alternating roles
+  else h.push({ role, content });
+  while (h.length > HISTORY_LIMIT) h.shift();
+  if (h[0]?.role === 'assistant') h.shift();
+  history.set(channelId, h);
+}
+
+// --- simple per-user cooldown to protect your API bill -----------------
+const COOLDOWN_MS = Number(process.env.COOLDOWN_MS || 4000);
+const lastUse = new Map();
+function onCooldown(userId) {
+  const now = Date.now();
+  if (now - (lastUse.get(userId) ?? 0) < COOLDOWN_MS) return true;
+  lastUse.set(userId, now);
+  return false;
+}
+
+const clip = (s) => (s.length > 1900 ? s.slice(0, 1897) + '...' : s);
+const fallback = 'My brain just buffered. Try again, genius.';
+
+client.once('clientReady', (c) => console.log(`Logged in as ${c.user.tag}`));
+
+// @mention or reply-to-bot -> respond in conversation
+client.on('messageCreate', async (msg) => {
+  if (msg.author.bot || !msg.guild) return;
+  const mentioned = msg.mentions.has(client.user, { ignoreEveryone: true, ignoreRoles: true });
+  const isReplyToBot = msg.reference && (await msg.fetchReference().catch(() => null))?.author?.id === client.user.id;
+  if (!mentioned && !isReplyToBot) return;
+  if (onCooldown(msg.author.id)) return;
+
+  const text = msg.content.replaceAll(`<@${client.user.id}>`, '').trim() || '(says nothing)';
+  remember(msg.channelId, 'user', `${msg.member?.displayName ?? msg.author.username}: ${text}`);
+
+  try {
+    await msg.channel.sendTyping();
+    const reply = await chat(history.get(msg.channelId));
+    remember(msg.channelId, 'assistant', reply);
+    await msg.reply({ content: clip(reply), allowedMentions: { repliedUser: false, parse: [] } });
+  } catch (err) {
+    console.error(err);
+    await msg.reply(fallback).catch(() => {});
+  }
+});
+
+// slash commands
+client.on('interactionCreate', async (i) => {
+  if (!i.isChatInputCommand()) return;
+  if (i.commandName === 'forget') {
+    history.delete(i.channelId);
+    return i.reply('Memory wiped. I still remember who you are, though.');
+  }
+  if (i.commandName === 'deep') return i.reply({ content: `> ${deepThought()}`, allowedMentions: { parse: [] } });
+  if (onCooldown(i.user.id)) return i.reply({ content: 'Slow down, champ.', ephemeral: true });
+
+  await i.deferReply();
+  try {
+    let prompt;
+    if (i.commandName === 'roast') {
+      const t = i.options.getUser('target') ?? i.user;
+      const member = await i.guild?.members.fetch(t.id).catch(() => null);
+      const name = member?.displayName ?? t.username;
+      prompt = `${i.member?.displayName ?? i.user.username} wants you to roast ${name}. Give one sharp, funny roast of ${name}. Use only what you know from the chat history, otherwise be creative and keep it lighthearted.`;
+    } else if (i.commandName === 'ask') {
+      prompt = `${i.member?.displayName ?? i.user.username} asks: ${i.options.getString('question')}`;
+    } else if (i.commandName === 'verdict') {
+      prompt = `Settle this debate with a decisive, funny ruling. Pick a side. Debate: ${i.options.getString('debate')}`;
+    }
+    const base = [...(history.get(i.channelId) ?? [])];
+    const msgs = base.length && base[base.length - 1].role === 'user'
+      ? [...base.slice(0, -1), { role: 'user', content: `${base[base.length - 1].content}\n${prompt}` }]
+      : [...base, { role: 'user', content: prompt }];
+    const reply = await chat(msgs);
+    await i.editReply({ content: clip(reply), allowedMentions: { parse: [] } });
+  } catch (err) {
+    console.error(err);
+    await i.editReply(fallback).catch(() => {});
+  }
+});
+
+process.on('unhandledRejection', (e) => console.error('unhandledRejection', e));
+client.login(process.env.DISCORD_TOKEN);

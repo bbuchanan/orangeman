@@ -1,0 +1,18 @@
+{
+  "name": "roastbot",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node --env-file=.env src/register.js && node --env-file=.env src/index.js",
+    "register": "node --env-file=.env src/register.js"
+  },
+  "engines": {
+    "node": ">=20.6"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "latest",
+    "discord.js": "^14.16.0"
+  }
+}
