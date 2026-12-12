@@ -84,3 +84,5 @@ export const listReleases = (repo, limit = 5) => gh(`/repos/${repo}/releases?per
 // Open, merged and closed PRs, most recently updated first.
 export const listAllPulls = (repo, limit = 20) =>
   gh(`/repos/${repo}/pulls?state=all&sort=updated&direction=desc&per_page=${limit}`);
+
+export const getCommit = (repo, sha) => gh(`/repos/${repo}/commits/${sha}`);
