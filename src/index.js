@@ -6,6 +6,7 @@ import { addLore, removeLore, listLore, setChaos, MAX_LORE } from './store.js';
 import { createChaos, LEVELS } from './chaos.js';
 import { recordVoice, clearVoice } from './voices.js';
 import { impersonate } from './impersonate.js';
+import { startWatcher } from './watcher.js';
 
 const client = new Client({
   intents: [
@@ -50,7 +51,10 @@ const maybeChaos = createChaos({
 const clip = (s) => (s.length > 1900 ? s.slice(0, 1897) + '...' : s);
 const fallback = 'My brain just buffered. Try again, genius.';
 
-client.once('clientReady', (c) => console.log(`Logged in as ${c.user.tag}`));
+client.once('clientReady', (c) => {
+  console.log(`Logged in as ${c.user.tag}`);
+  startWatcher(c);
+});
 
 // @mention or reply-to-bot -> respond in conversation
 client.on('messageCreate', async (msg) => {

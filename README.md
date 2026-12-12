@@ -45,3 +45,6 @@ Commands: `/issue` (Claude drafts it, you confirm with a button), `/issues`, `/p
 
 ## Impersonate
 `/impersonate who:Donald Trump prompt:...` posts a parody of any public figure or character. If `who` matches a server member (name or @mention), it mimics them instead, learned from their recent messages (RAM only, last 40, wiped on restart) plus any `/remember` lore mentioning them. `/forgetme` clears your own stored messages.
+
+## Push and release announcements
+Set `ANNOUNCE_CHANNEL_ID` (plus `GITHUB_TOKEN` and `GITHUB_REPOS`). The bot polls GitHub every minute and posts when the default branch gets new commits (with a one-line roast; `ANNOUNCE_ROAST=0` disables it) or a release is published. First run only records the current state, so nothing old is announced. Cursors live in `data/state.json`, so restarts don't repeat announcements. Polling works from a laptop; webhooks would need a public URL.

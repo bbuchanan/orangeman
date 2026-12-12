@@ -72,3 +72,11 @@ export async function getPullDiff(repo, n) {
 
 export const commentOnPr = (repo, n, body) =>
   gh(`/repos/${repo}/issues/${n}/comments`, { method: 'POST', body: { body } });
+
+export async function getDefaultBranch(repo) {
+  return (await gh(`/repos/${repo}`)).default_branch;
+}
+// Newest first.
+export const listCommits = (repo, branch, limit = 15) =>
+  gh(`/repos/${repo}/commits?sha=${encodeURIComponent(branch)}&per_page=${limit}`);
+export const listReleases = (repo, limit = 5) => gh(`/repos/${repo}/releases?per_page=${limit}`);

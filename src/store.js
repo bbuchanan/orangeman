@@ -4,7 +4,7 @@ import { join } from 'node:path';
 
 const dir = process.env.DATA_DIR || 'data';
 const file = join(dir, 'state.json');
-let state = { nextId: 1, lore: [], chaos: {} };
+let state = { nextId: 1, lore: [], chaos: {}, watch: {} };
 try { state = { ...state, ...JSON.parse(readFileSync(file, 'utf8')) }; } catch { /* first run */ }
 
 function save() {
@@ -34,3 +34,10 @@ export const loreText = () => state.lore.map((e) => `- ${e.text}`).join('\n');
 
 export const getChaos = (channelId) => state.chaos[channelId];
 export function setChaos(channelId, level) { state.chaos[channelId] = level; save(); }
+
+// Per-repo watcher cursor: { sha, releaseId } so restarts never re-announce old pushes.
+export const getWatch = (repo) => state.watch?.[repo];
+export function setWatch(repo, cursor) {
+  state.watch = { ...(state.watch ?? {}), [repo]: cursor };
+  save();
+}
