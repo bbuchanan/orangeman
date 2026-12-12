@@ -80,3 +80,7 @@ export async function getDefaultBranch(repo) {
 export const listCommits = (repo, branch, limit = 15) =>
   gh(`/repos/${repo}/commits?sha=${encodeURIComponent(branch)}&per_page=${limit}`);
 export const listReleases = (repo, limit = 5) => gh(`/repos/${repo}/releases?per_page=${limit}`);
+
+// Open, merged and closed PRs, most recently updated first.
+export const listAllPulls = (repo, limit = 20) =>
+  gh(`/repos/${repo}/pulls?state=all&sort=updated&direction=desc&per_page=${limit}`);
