@@ -1,3 +1,4 @@
+import { MessageFlags } from 'discord.js';
 import { complete } from './ai.js';
 import { getVoice } from './voices.js';
 import { listLore } from './store.js';
@@ -52,6 +53,6 @@ export async function impersonate(i) {
   }
   await i.editReply({
     content: `🎭 **${name}**\n>>> ${text.slice(0, 1700)}`,
-    allowedMentions: { parse: [] },
+    allowedMentions: { parse: [] }, flags: MessageFlags.SuppressEmbeds,
   });
 }

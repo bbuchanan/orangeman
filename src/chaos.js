@@ -1,3 +1,4 @@
+import { MessageFlags } from 'discord.js';
 // Random, unprompted interjections. Cheap gating first, AI call only when an event fires.
 import { getChaos } from './store.js';
 
@@ -33,13 +34,13 @@ export function createChaos({ chat, getHistory, remember, deepThought }) {
       if (roll < 0.3) {
         await msg.react(EMOJI[Math.floor(Math.random() * EMOJI.length)]);
       } else if (roll < 0.5) {
-        await msg.channel.send({ content: `> ${deepThought()}`, allowedMentions: { parse: [] } });
+        await msg.channel.send({ content: `> ${deepThought()}`, allowedMentions: { parse: [] }, flags: MessageFlags.SuppressEmbeds });
       } else {
         aiToday++;
         const reply = await chat(getHistory(msg.channelId), INTERJECT);
         if (/^skip\b/i.test(reply)) return;
         remember(msg.channelId, 'assistant', reply);
-        const out = { content: reply.slice(0, 1900), allowedMentions: { parse: [] } };
+        const out = { content: reply.slice(0, 1900), allowedMentions: { parse: [] }, flags: MessageFlags.SuppressEmbeds };
         if (Math.random() < 0.5) await msg.reply(out); else await msg.channel.send(out);
       }
     } catch (err) {

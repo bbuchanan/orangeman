@@ -1,3 +1,4 @@
+import { MessageFlags } from 'discord.js';
 // Polls GitHub for pushes to each repo's default branch, new releases and PR changes, and announces them.
 import { repos, getDefaultBranch, listCommits, listReleases, listAllPulls, getPull, getCommit } from './github.js';
 import { getWatch, setWatch } from './store.js';
@@ -135,7 +136,7 @@ export function startWatcher(client) {
   }
   const send = async (content) => {
     const ch = await client.channels.fetch(channelId);
-    await ch.send({ content: clip(content, 1950), allowedMentions: { parse: [] } });
+    await ch.send({ content: clip(content, 1950), allowedMentions: { parse: [] }, flags: MessageFlags.SuppressEmbeds });
   };
   let running = false;
   const tick = async () => {

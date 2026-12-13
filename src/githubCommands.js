@@ -1,4 +1,4 @@
-import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle, MessageFlags } from 'discord.js';
 import { randomUUID } from 'node:crypto';
 import { complete } from './ai.js';
 import { resolveRepo, listIssues, listPulls, createIssue, repoLabels, getPull, getPullDiff, commentOnPr } from './github.js';
@@ -48,7 +48,7 @@ async function reviewPr(i, repo) {
   return i.editReply({
     content: `**Review of [${repo}#${n}](<${pr.html_url}>): ${clip(pr.title, 80)}**\n${review}${note ? `\n_(${note})_` : ''}`,
     components: [row],
-    allowedMentions: { parse: [] },
+    allowedMentions: { parse: [] }, flags: MessageFlags.SuppressEmbeds,
   });
 }
 
@@ -61,7 +61,7 @@ export async function handleGithubCommand(i) {
   if (i.commandName === 'issues' || i.commandName === 'prs') {
     const items = i.commandName === 'issues' ? await listIssues(repo) : await listPulls(repo);
     const text = items.length ? items.map(line).join('\n') : 'Nothing open. Suspiciously clean.';
-    return i.editReply({ content: `**${repo}**: open ${i.commandName}\n${text}`, allowedMentions: { parse: [] } });
+    return i.editReply({ content: `**${repo}**: open ${i.commandName}\n${text}`, allowedMentions: { parse: [] }, flags: MessageFlags.SuppressEmbeds });
   }
 
   if (i.commandName === 'review') return reviewPr(i, repo);
@@ -76,7 +76,7 @@ export async function handleGithubCommand(i) {
     new ButtonBuilder().setCustomId(`issue:create:${id}`).setLabel('Create').setStyle(ButtonStyle.Success),
     new ButtonBuilder().setCustomId(`issue:cancel:${id}`).setLabel('Cancel').setStyle(ButtonStyle.Secondary),
   );
-  return i.editReply({ content: preview, components: [row], allowedMentions: { parse: [] } });
+  return i.editReply({ content: preview, components: [row], allowedMentions: { parse: [] }, flags: MessageFlags.SuppressEmbeds });
 }
 
 export async function handleButton(i) {

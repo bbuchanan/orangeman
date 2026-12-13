@@ -1,4 +1,4 @@
-import { Client, GatewayIntentBits, Partials } from 'discord.js';
+import { Client, GatewayIntentBits, MessageFlags, Partials } from 'discord.js';
 import { chat } from './ai.js';
 import { deepThought } from './deep.js';
 import { handleGithubCommand, handleButton } from './githubCommands.js';
@@ -76,7 +76,7 @@ client.on('messageCreate', async (msg) => {
     await msg.channel.sendTyping();
     const reply = await chat(history.get(msg.channelId));
     remember(msg.channelId, 'assistant', reply);
-    await msg.reply({ content: clip(reply), allowedMentions: { repliedUser: false, parse: [] } });
+    await msg.reply({ content: clip(reply), allowedMentions: { repliedUser: false, parse: [] }, flags: MessageFlags.SuppressEmbeds });
   } catch (err) {
     console.error(err);
     await msg.reply(fallback).catch(() => {});
@@ -110,7 +110,7 @@ client.on('interactionCreate', async (i) => {
     const fact = i.options.getString('fact');
     try {
       const e = addLore(aboutName ? `About ${aboutName}: ${fact}` : fact, i.user.id);
-      return i.reply({ content: `Noted (#${e.id}). I will absolutely use this against you.`, allowedMentions: { parse: [] } });
+      return i.reply({ content: `Noted (#${e.id}). I will absolutely use this against you.`, allowedMentions: { parse: [] }, flags: MessageFlags.SuppressEmbeds });
     } catch {
       return i.reply({ content: `Lore is full (${MAX_LORE} max). Use /forgetlore to make room.`, ephemeral: true });
     }
@@ -118,7 +118,7 @@ client.on('interactionCreate', async (i) => {
   if (i.commandName === 'lore') {
     const l = listLore();
     const text = l.length ? l.map((e) => `**${e.id}.** ${e.text}`).join('\n') : 'Nothing yet. Use /remember.';
-    return i.reply({ content: clip(text), allowedMentions: { parse: [] } });
+    return i.reply({ content: clip(text), allowedMentions: { parse: [] }, flags: MessageFlags.SuppressEmbeds });
   }
   if (i.commandName === 'forgetlore') {
     return i.reply(removeLore(i.options.getInteger('id')) ? 'Gone. Plausible deniability restored.' : 'No lore with that number.');
@@ -140,7 +140,7 @@ client.on('interactionCreate', async (i) => {
       (i.deferred ? i.editReply('The impression fell flat. Try again.') : i.reply('Something broke.')).catch(() => {});
     });
   }
-  if (i.commandName === 'deep') return i.reply({ content: `> ${deepThought()}`, allowedMentions: { parse: [] } });
+  if (i.commandName === 'deep') return i.reply({ content: `> ${deepThought()}`, allowedMentions: { parse: [] }, flags: MessageFlags.SuppressEmbeds });
   if (onCooldown(i.user.id)) return i.reply({ content: 'Slow down, champ.', ephemeral: true });
 
   await i.deferReply();
@@ -161,7 +161,7 @@ client.on('interactionCreate', async (i) => {
       ? [...base.slice(0, -1), { role: 'user', content: `${base[base.length - 1].content}\n${prompt}` }]
       : [...base, { role: 'user', content: prompt }];
     const reply = await chat(msgs);
-    await i.editReply({ content: clip(reply), allowedMentions: { parse: [] } });
+    await i.editReply({ content: clip(reply), allowedMentions: { parse: [] }, flags: MessageFlags.SuppressEmbeds });
   } catch (err) {
     console.error(err);
     await i.editReply(fallback).catch(() => {});
